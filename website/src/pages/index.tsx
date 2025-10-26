@@ -40,7 +40,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={`Chess-Mui ${siteConfig.title}`}
-      description="Play Chess in your termianl">
+      description="Play Chess in your terminal">
       <HomepageHeader />
       <main>
         <HomepageFeatures />
