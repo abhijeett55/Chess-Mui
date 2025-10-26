@@ -19,10 +19,11 @@ pub struct Bot {
     pub bot_will_move: bool,
 
     pub is_bot_starting: bool,
+    pub depth: u8,
 }
 
 impl Bot {
-    pub fn new(engine_path: &str, is_bot_starting: bool) -> Bot {
+    pub fn new(engine_path: &str, is_bot_starting: bool, depth: u8) -> Bot {
         let mut process = Command::new(engine_path)
             .stdin(std::process::Stdio::piped())
             .stdout(std::process::Stdio::piped())
@@ -38,6 +39,7 @@ impl Bot {
             engine,
             bot_will_move: false,
             is_bot_starting,
+            depth,
         }
     }
 

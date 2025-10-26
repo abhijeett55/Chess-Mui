@@ -1,4 +1,4 @@
-#[cfg(feature = "Chess")]
+#[cfg(feature = "chess")]
 extern crate chess;
 
 use chess::app::{App, AppResult};
@@ -35,6 +35,7 @@ fn main() -> AppResult<()> {
     let args = Args::parse();
 
     let home_dir = home_dir()?;
+
     let folder_path = home_dir.join(".config/chess");
     let config_path = home_dir.join(".config/chess/config.toml");
 

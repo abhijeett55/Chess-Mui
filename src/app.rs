@@ -19,6 +19,7 @@ use std::{
 };
 
 pub type AppResult<T> = std::result::Result<T, Box<dyn error::Error>>;
+
 pub struct App {
     pub running: bool,
     pub game: Game,
@@ -30,6 +31,7 @@ pub struct App {
     pub menu_cursor: u8,
     pub chess_engine_path: Option<String>,
     pub log_level: LevelFilter,
+    pub bot_depth: u8,
 
 }
 
@@ -46,6 +48,7 @@ impl Default for App {
             menu_cursor: 0,
             chess_engine_path : None,
             log_level: LevelFilter::Off,
+            bot_depth: 10,
         }
     }
 }
@@ -57,6 +60,10 @@ impl App {
         } else {
             self.current_popup = Some(Popups::Help);
         }
+    }
+
+    pub fn shoe_end_screen(&mut self) {
+        self.current_popup = Some(Popups::EndScreen);
     }
 
     pub fn toggle_credit_popup(&mut self) {
@@ -91,7 +98,7 @@ impl App {
         if self.hosting.unwrap() {
             log::info!("Setting up host with color: {:?}", self.selected_color);
             self.current_popup = Some(Popups::WaitingForOpponentToJoin);
-            self.host_ip = Some(format!("{}: 3600", self.get_host_ip()));
+            self.host_ip = Some(format!("{}: 3000", self.get_host_ip()));
         }
 
         let addr = self.host_ip.as_ref().unwrap().to_string();
@@ -117,7 +124,6 @@ impl App {
         if !self.hosting.unwrap() {
             log::info!("Setting up clients (non-host) player");
             self.selected_color = Some(self.game.opponent.as_mut().unwrap().color.opposite());
-
             self.game.opponent.as_mut().unwrap().game_started = true;
         }
 
@@ -181,7 +187,7 @@ impl App {
         }
     }
 
-    pub fn color_selected(&mut self) {
+    pub fn color_selection(&mut self) {
         self.current_popup = None;
         let color = match self.menu_cursor {
             0 => PieceColor::White,
@@ -199,11 +205,13 @@ impl App {
         };
 
         if let Some(color) = self.selected_color {
-            if color == PieceColor::Black {
-                self.game.bot = Some(Bot::new(path, true));
-                self.game.execute_bot_move();
-                self.game.player_turn = PieceColor::Black;
-            }
+            let is_bot_starting = color == PieceColor::Black;
+                self.game.bot = Some(Bot::new(path, is_bot_starting, self.bot_depth));
+                
+                if is_bot_starting {
+                    self.game.execute_bot_move();
+                    self.game.player_turn = PieceColor::Black;
+                }
         }
     }
 
@@ -268,7 +276,7 @@ impl App {
 
     pub fn update_config(&mut self) {
         let home_dir = home_dir().expect("Could not get home directory");
-        let config_path = home_dir.join("");
+        let config_path = home_dir.join("");// updated the config
         let mut config = match fs ::read_to_string(config_path.clone()) {
             Ok(content) => content
                 .parse::<Value>()
@@ -298,6 +306,7 @@ impl App {
         self.host_ip = None;
         self.menu_cursor = 0;
         self.chess_engine_path = None;
+        self.bot_depth = 10;
     }
 
     pub fn go_left_in_game(&mut self)  {

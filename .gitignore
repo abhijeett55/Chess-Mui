@@ -1,1 +1,8 @@
+#Rust
+/.idea
 /target
+
+#node
+/node_modules/
+/build/
+/.docusaurus/
